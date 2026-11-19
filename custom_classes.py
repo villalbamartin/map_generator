@@ -54,6 +54,42 @@ class Segment:
         return Segment(p0, p1)
 
 
+class Polygon:
+    def __init__(self):
+        self.segment_list = []
+
+    def add_segment(self, segment: Segment):
+        self.segment_list.append(segment)
+
+    def as_points(self) -> list[Point]:
+        # We build the list of segments in the order in which they should be
+        # drawn. This algorithm is O(n^2) but the polygons are small enough
+        # that we don't worry about that. Also, they are likely to be more
+        # or less in order already.
+        pending_segments = list(self.segment_list)
+        # We need to start somewhere, so the first segment is as good
+        # as anything else
+        current_polygon = [pending_segments.pop(0)]
+        while len(pending_segments) > 0:
+            found = False
+            for idx_edge, edge in enumerate(pending_segments):
+                if edge.p0 == current_polygon[-1].p1:
+                    # Easy case: this polygon is already in the format
+                    # we want to have it
+                    current_polygon.append(edge)
+                    found = True
+                    break
+                elif edge.p1 == current_polygon[-1].p1:
+                    # Correct edge, but looking the wrong way
+                    current_polygon.append(Segment(edge.p1, edge.p0))
+                    found = True
+                    break
+            assert found, "Inconsistent polygon found"
+            pending_segments.pop(idx_edge)
+        # Convert this list of segments into a list of points
+        return list(map(lambda x: x.p0, current_polygon))
+
+
 def ccw(a: Point, b: Point, c: Point) -> bool:
     """ Auxiliar class that identifies whether three points are placed in
     counter-clockwise order from each other. Required for the overlap calculation.
@@ -114,5 +150,5 @@ class RoadQuery:
 
 @dataclass
 class GlobalState:
-    houses: [Tuple[Point, int]]
-    river: [[Point], int]
+    houses: list[Tuple[Point, int]]
+    river: list[Tuple[Point, int]]
