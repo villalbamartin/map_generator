@@ -12,6 +12,7 @@ class PointState(Enum):
     ACCEPTED = 0
     REJECTED = 1
     NO_BRANCH = 2
+    NO_JOIN = 3
 
 
 @dataclass(order=True, frozen=True)
@@ -21,12 +22,14 @@ class Point:
     x: int
     y: int
 
-    def dist(self, other):
+    def dist(self, other: Point) -> float:
         return math.sqrt(math.pow(other.x - self.x, 2) + math.pow(other.y - self.y, 2))
 
     def as_tuple(self):
         return (self.x, self.y)
 
+    def dot(self, other: Point) -> float:
+        return self.x * other.x + self.y * other.y
 
 @dataclass(order=True, frozen=True)
 class Segment:
@@ -151,4 +154,4 @@ class RoadQuery:
 @dataclass
 class GlobalState:
     houses: list[Tuple[Point, int]]
-    river: list[Tuple[Point, int]]
+    river: list[Segment]

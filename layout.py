@@ -8,6 +8,7 @@ from typing import Tuple
 
 def local_constraints(nra: Segment,
                       segments: list[Segment],
+                      world: GlobalState,
                       width: int = 500,
                       height: int = 500,
                       radius: int = 30,
@@ -63,10 +64,27 @@ def local_constraints(nra: Segment,
     closest_dist = radius
     for segment in relevant_segments:
         # Check that it's not too close to the root point
-        if segment.p0 == nnra.p0 or segment.p1 == nnra.p0:
-            continue
-        d0 = nnra.p1.dist(segment.p0)
-        d1 = nnra.p1.dist(segment.p1)
+        # I don't understand the reason for this check, and it's
+        # allowing invalid points.
+        if segment.p0 == nnra.p0:
+            # I found a segment that shares my starting vertex.
+            # I guess I that's not an issue to worry about? If I also
+            # share the end point then... I can just discard this
+            # entire segment?
+            d0 = 99999
+            d1 = nnra.p1.dist(segment.p1)
+        elif segment.p1 == nnra.p0:
+            # Same as above, but this time the segment is pointing in
+            # the other direction.
+            d0 = nnra.p1.dist(segment.p0)
+            d1 = 99999
+        else:
+            d0 = nnra.p1.dist(segment.p0)
+            d1 = nnra.p1.dist(segment.p1)
+        # TODO: Problem - this check doesn't quite work because I'm letting
+        # points through. If p1 is too close but the check through p0 triggers
+        # the "continue", then a wrong point may make it through.
+        # But why did I add this check? Why does it matter that p0 is the same?
         if d0 < closest_dist:
             if d1 < closest_dist:
                 closest_point = segment.p1
@@ -99,6 +117,16 @@ def local_constraints(nra: Segment,
             retval = PointState.REJECTED
             reason = f"Point deleted due to overlap: {segment.p0},{segment.p1} overlaps {nnra.p0},{nnra.p1}"
             break
+
+    # Check that we haven't landed in a river - if so, shorten the jump until
+    # it either fit or it's too short.
+    collision = False
+    for river_segment in world.river:
+        if intersect(nnra.p0, nnra.p1, river_segment.p0, river_segment.p1):
+            collision = True
+    if collision:
+        return nnra, PointState.REJECTED  # TODO: This used to be NO_JOIN. Why?
+
     # We check (again) that the point is not outside the boundaries.
     if not (-50 <= nra.p1.x <= width and -50 <= nra.p1.y <= height):
         reason = "Point outside boundaries"
@@ -142,6 +170,7 @@ def global_goals(rq: RoadQuery, world: GlobalState, radius: int = 30):
     for _ in range(3):
         delta = (int(radius*math.cos(curr_angle)), int(radius*math.sin(curr_angle)))
         tentative_point = Point(int(curr_point.x + delta[0]), int(curr_point.y + delta[1]))
+
         # We don't want to get too close to the houses - if that happens we
         # fiddle with the point until it's far enough.
         for house, house_radius in world.houses:
