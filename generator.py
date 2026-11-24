@@ -169,18 +169,19 @@ if __name__ == '__main__':
         xs = [(i - center[0]) * (1 - 0.3) + center[0] for i in xs]
         ys = [(i - center[1]) * (1 - 0.3) + center[1] for i in ys]
         polygon = list(zip(xs, ys))
-
+        polygon_path = mpltPath.Path(polygon)
         # We add a check here for overlapping polygons.
         # Ideally this should happen in the main body of the function, but the
         # number of polygons here is smaller.
         collision = False
         for other_p in seen_city_blocks:
-            if any(other_p.contains_points(polygon)):
+            if any(other_p.contains_points(polygon)) or other_p.intersects_path(polygon_path):
                 collision = True
                 break
+
         if not collision:
             city_as_json.append(list(map(lambda x: (int(x[0]), int(x[1])), polygon)))
-            seen_city_blocks.append(mpltPath.Path(polygon))
+            seen_city_blocks.append(polygon_path)
             if False and (random.random() < 0.05 or (len(polygon) >= 6 and random.random() < 0.3)):
                 plt.fill(xs, ys, color=(0.25, 0.23, 0.21))
             else:
