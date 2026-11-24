@@ -123,7 +123,13 @@ def local_constraints(nra: Segment,
     collision = False
     for river_segment in world.river:
         if intersect(nnra.p0, nnra.p1, river_segment.p0, river_segment.p1):
-            collision = True
+            # Try to shorten the new segment by half - if that works we
+            # don't report the collision
+            shorter_p1 = Point(int((nnra.p0.x + nnra.p1.x)/2), int((nnra.p0.y + nnra.p1.y)/2))
+            if intersect(nnra.p0, shorter_p1, river_segment.p0, river_segment.p1):
+                collision = True
+            else:
+                nnra = Segment(nnra.p0, shorter_p1)
     if collision:
         return nnra, PointState.REJECTED  # TODO: This used to be NO_JOIN. Why?
 

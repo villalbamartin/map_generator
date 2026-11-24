@@ -76,7 +76,7 @@ if __name__ == '__main__':
 #def main2():
     # Initial parameters for the simulation
     width = 1200
-    height = 1000
+    height = 1200
     radius_for_jump = 50
     radius_for_collision = 40
     # If we don't set this parameter to anything decent the iteration will
@@ -104,7 +104,8 @@ if __name__ == '__main__':
     world = GlobalState(houses=houses, river=river_segments)
 
     # Initialize the priority queue with a single segment.
-    pqueue = [RoadQuery(0, Segment(Point(250, 250), Point(270, 270)))]
+    pqueue = [RoadQuery(0, Segment(Point(250, 250), Point(270, 270))),
+              RoadQuery(0, Segment(Point(width, height), Point(width-10, height-10)))]
     segment_list = []
     segment_weight_list = []
     counter = 0
@@ -153,12 +154,10 @@ if __name__ == '__main__':
     plt.axis('equal')
 
     # Draw the river
-    """
     for s in river_segments:
         plt.plot((s.p0.x, s.p1.x), (s.p0.y, s.p1.y),
                  marker='', color=(0.25, 0.23, 0.21),
-                 linestyle='-', linewidth=random.randint(3,10))
-    """
+                 linestyle='-', linewidth=5)
     city_as_json = []
     city_blocks.sort(key=lambda x: -len(x))
     seen_city_blocks = list()
@@ -182,7 +181,7 @@ if __name__ == '__main__':
         if not collision:
             city_as_json.append(list(map(lambda x: (int(x[0]), int(x[1])), polygon)))
             seen_city_blocks.append(polygon_path)
-            if False and (random.random() < 0.05 or (len(polygon) >= 6 and random.random() < 0.3)):
+            if (random.random() < 0.05 or (len(polygon) >= 6 and random.random() < 0.3)):
                 plt.fill(xs, ys, color=(0.25, 0.23, 0.21))
             else:
                 #plt.fill(xs, ys, fill=False, hatch='....')
