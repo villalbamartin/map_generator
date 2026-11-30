@@ -3,7 +3,7 @@ import matplotlib.path as mpltPath
 import random
 from collections import Counter, defaultdict
 from custom_classes import PointState, Point, RoadQuery, GlobalState, Segment
-from layout import local_constraints, global_goals
+from layout import local_constraints, global_goals, make_river
 
 
 def polygons_from_edges(edges: list[Segment]) -> list[list[Point]]:
@@ -154,10 +154,17 @@ if __name__ == '__main__':
     plt.axis('equal')
 
     # Draw the river
+    """
     for s in river_segments:
         plt.plot((s.p0.x, s.p1.x), (s.p0.y, s.p1.y),
                  marker='', color=(0.25, 0.23, 0.21),
                  linestyle='-', linewidth=5)
+    """
+    river_points = make_river(river_segments, width=20)
+    xs = list(map(lambda p: p.x, river_points))
+    ys = list(map(lambda p: p.y, river_points))
+    plt.fill(xs, ys, color=(0.25, 0.23, 0.21))
+
     city_as_json = []
     city_blocks.sort(key=lambda x: -len(x))
     seen_city_blocks = list()

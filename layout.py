@@ -197,3 +197,46 @@ def global_goals(rq: RoadQuery, world: GlobalState, radius: int = 30):
             branches.append(Segment(curr_point, tentative_point))
         curr_angle += math.pi/2 + (random.random()/4 - 0.125)
     return [rq.t]*len(branches), branches
+
+
+def make_river(river: list[Segment], width: int = 2) -> list[Point]:
+    left_points = []
+    right_points = []
+
+    curr_point = river[0].p0
+    # The first point is a bit more annoying because it doesn't have a normal yet.
+    # For that we need to walk the segment backwards.
+    angle = math.atan2(river[0].p1.y - river[0].p0.y, river[0].p1.x - river[0].p0.x)
+    dx_left = width/4 * math.cos(angle + math.pi/2)
+    dy_left = width/4 * math.sin(angle + math.pi/2)
+    dx_right = width/4 * math.cos(angle - math.pi/2)
+    dy_right = width/4 * math.sin(angle - math.pi/2)
+
+    left_points.append(Point(int(curr_point.x + dx_left), int(curr_point.y + dy_left)))
+    right_points.append(Point(int(curr_point.x + dx_right), int(curr_point.y + dy_right)))
+
+
+    for seg0, seg1 in zip(river, river[1:]):
+        angle0 = math.atan2(seg0.p1.y - seg0.p0.y, seg0.p1.x - seg0.p0.x)
+        angle1 = math.atan2(seg1.p1.y - seg1.p0.y, seg1.p1.x - seg1.p0.x)
+
+        left_normal = (angle0 + math.pi/2 + angle1 + math.pi/2)/2
+        right_normal = (angle0 - math.pi/2 + angle1 - math.pi/2)/2
+
+        dx_left = width/2 * math.cos(left_normal) * (1 - math.cos(left_normal))
+        dy_left = width/2 * math.sin(left_normal) * (1 - math.cos(left_normal))
+        dx_right = width/2 * math.cos(right_normal) * (1 - math.cos(right_normal))
+        dy_right = width/2 * math.sin(right_normal) * (1 - math.cos(right_normal))
+        left_points.append(Point(seg0.p1.x + dx_left, seg0.p1.y + dy_left))
+        right_points.append(Point(seg0.p1.x + dx_right, seg0.p1.y + dy_right))
+
+    curr_point = river[-1].p1
+    angle = math.atan2(river[-1].p1.y - river[-1].p0.y, river[-1].p1.x - river[-1].p0.x)
+    dx_left = width/4 * math.cos(angle + math.pi/2)
+    dy_left = width/4 * math.sin(angle + math.pi/2)
+    dx_right = width/4 * math.cos(angle - math.pi/2)
+    dy_right = width/4 * math.sin(angle - math.pi/2)
+    left_points.append(Point(int(curr_point.x + dx_left), int(curr_point.y + dy_left)))
+    right_points.append(Point(int(curr_point.x + dx_right), int(curr_point.y + dy_right)))
+
+    return left_points + right_points[::-1]
