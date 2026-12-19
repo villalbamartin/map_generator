@@ -240,3 +240,13 @@ def make_river(river: list[Segment], width: int = 2) -> list[Point]:
     right_points.append(Point(int(curr_point.x + dx_right), int(curr_point.y + dy_right)))
 
     return left_points + right_points[::-1]
+
+
+def make_polygon_of_center(x0: int, y0: int, radius: 100) -> list[Point]:
+    angle = 0
+    points = []
+    num_sides = random.randint(6, 10)
+    while angle <= 2*math.pi:
+        points.append(Point(int(radius * math.cos(angle)), int(radius*math.sin(angle))))
+        angle += random.random() * (4*math.pi/num_sides)
+    return points

@@ -3,7 +3,7 @@ import matplotlib.path as mpltPath
 import random
 from collections import Counter, defaultdict
 from custom_classes import PointState, Point, RoadQuery, GlobalState, Segment
-from layout import local_constraints, global_goals, make_river
+from layout import local_constraints, global_goals, make_river, make_polygon_of_center
 
 
 def polygons_from_edges(edges: list[Segment]) -> list[list[Point]]:
@@ -99,8 +99,12 @@ if __name__ == '__main__':
     river_segments = []
     for p0, p1 in zip(river, river[1:]):
         river_segments.append(Segment(p0, p1))
-    houses = [(Point(30, 80), 80), (Point(130, 400), 80), (Point(700, 250), 80),
+
+    houses2 = [(Point(30, 80), 80), (Point(130, 400), 80), (Point(700, 250), 80),
               (Point(1000, 20), 80), (Point(1300, 400), 80)]
+    houses = []
+    h0 = make_polygon_of_center(130, 400, 320)
+    #houses.append((Point(130, 400), 80))
     world = GlobalState(houses=houses, river=river_segments)
 
     # Initialize the priority queue with a single segment.
@@ -108,6 +112,13 @@ if __name__ == '__main__':
               RoadQuery(0, Segment(Point(width, height), Point(width-10, height-10)))]
     segment_list = []
     segment_weight_list = []
+
+    for h in houses2:
+        h0 = make_polygon_of_center(h[0].x, h[0].y, h[1])
+        for p0, p1 in zip(h0, h0[1:] + [h0[0]]):
+            segment_list.append(Segment(p0, p1))
+            segment_weight_list.append(1)
+
     counter = 0
     while len(pqueue) > 0:
         counter += 1
